@@ -2,11 +2,13 @@
 
 App Windows tìm tên font từ ảnh. Thả ảnh có chữ vào, app liệt kê các font giống nhất kèm chữ mẫu và nơi chứa font. Viết bằng Rust, giao diện gọi thẳng Win32. Mọi thứ chạy trên máy: không cần mạng, ảnh và chữ trong ảnh không rời khỏi máy. Chỉ khi bấm **Tải font**, app mới mở trang Google Fonts của đúng font đó trong trình duyệt.
 
-## Chạy
+## Tải về
 
-Chép cả thư mục `dist\iFindfont` (khoảng 91 MB, riêng app 4,3 MB) đi đâu cũng được rồi mở `iFindfont.exe`, không cần cài. Không cần Google Fonts thì chỉ chép file exe.
+Vào [trang phát hành](https://github.com/kidphan/iFindfont/releases/latest), tải file `iFindfont_..._cai_dat.exe`, mở lên, bấm **Cài đặt**. Không cần quyền quản trị. Bộ cài đã gồm dữ liệu Google Fonts.
 
-Cần Windows 10 hoặc 11 bản 64 bit và CPU có AVX2 (Intel Core từ thế hệ 4, AMD Ryzen). Mới chạy thử trên Windows 11.
+File cài chưa ký số nên Windows có thể cảnh báo ở lần mở đầu: bấm **More info**, rồi **Run anyway**.
+
+Cần Windows 10 hoặc 11 bản 64 bit và CPU có AVX2 (Intel Core từ thế hệ 4, AMD Ryzen). Mới chạy thử trên một máy Windows 11.
 
 ## Dùng
 
@@ -28,7 +30,7 @@ Bấm **Nguồn font** để bật tắt từng nguồn:
 
 - **Font Windows:** font đã cài cho cả máy và cho riêng tài khoản này.
 - **Thư mục riêng:** thêm bao nhiêu thư mục cũng được, tính cả thư mục con. Không cần cài font. App chỉ đọc, không sửa hay chép file gốc. Thả thư mục vào cửa sổ cũng thêm được.
-- **Google Fonts:** 1.605 họ font, 2.852 kiểu chữ, tìm được cả khi chưa cài. Dữ liệu nằm trong thư mục `google_fonts` cạnh file exe, chỉ là bản rút gọn để so nét; muốn dùng thì bấm **Tải font** để lấy bản đầy đủ.
+- **Google Fonts:** 1.605 họ font, 2.852 kiểu chữ, tìm được cả khi chưa cài. Dữ liệu đi kèm bộ cài, chỉ là bản rút gọn để so nét; muốn dùng thì bấm **Tải font** để lấy bản đầy đủ.
 
 Hàng nút trên danh sách để chỉ tìm trong một nguồn, hoặc trong đúng một thư mục riêng.
 
@@ -55,7 +57,7 @@ Trên i5-12400F với 3.699 kiểu chữ: mở lần đầu đọc hết font m�
 
 ## Dữ liệu của app
 
-Nằm ở `%LOCALAPPDATA%\iFindfont`: `cai_dat.txt` là danh sách nguồn, `chi_muc` là bản tóm tắt hình dáng chữ của các font (khoảng 10 KB mỗi kiểu chữ). Xoá đi thì app tự tạo lại chỉ mục.
+Nằm ở `%LOCALAPPDATA%\iFindfont`: `cai_dat.txt` là danh sách nguồn, `chi_muc` là bản tóm tắt hình dáng chữ của các font (khoảng 10 KB mỗi kiểu chữ). Xoá đi thì app tự tạo lại chỉ mục. Gỡ app thì thư mục này cũng được dọn, font và ảnh của bạn giữ nguyên.
 
 ## Dựng từ mã nguồn
 
@@ -75,8 +77,12 @@ pip install fonttools brotli
 python scripts\tai_google_fonts.py
 ```
 
-Đóng gói ra `dist\iFindfont`:
+Dựng bản phát hành (cần thêm [NSIS 3](https://nsis.sourceforge.io)). Lệnh này tạo `dist\iFindfont`, chép cả thư mục đi đâu cũng chạy được, và bộ cài trong `dist\phat_hanh`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\dong_goi.ps1
+python scripts\phat_hanh.py
 ```
+
+## Giấy phép
+
+Mã nguồn theo [giấy phép MIT](LICENSE). Mỗi font trong bộ Google Fonts rút gọn giữ giấy phép của tác giả (OFL 1.1, Apache 2.0 hoặc Ubuntu Font Licence), liệt kê trong `google_fonts\GIAY_PHEP.txt` của bản cài; văn bản đầy đủ ở [docs/giay_phep_font](docs/giay_phep_font). iFindfont không phải sản phẩm của Google.

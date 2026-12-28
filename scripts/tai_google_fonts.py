@@ -8,8 +8,11 @@ Ca bo day du cac kieu do khoang 95 MB.
 
 Moi kieu chu chi lay chu Latin, chu Viet, so va dau cau. Gui di dung ten font va bo chu co dinh duoi day,
 khong lien quan gi toi anh hay chu cua nguoi dung. Dung giua chung thi chay lai se tai tiep.
+
+Nhieu tac gia khong cho ban sua doi mang ten goc (Reserved Font Name cua giay phep OFL). Vi vay moi font trong bo
+mang ten trung tinh "iFindfont 0001"; ten goc nam o phan mo ta, app doc tu do.
 """
-import io, json, re, sys, time, unicodedata, urllib.parse, urllib.request
+import io, json, re, shutil, sys, time, unicodedata, urllib.parse, urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,6 +26,10 @@ MOI_FILE = 100
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 TEN_DAM = {100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black"}
 GIU_NOTO = {"Noto Sans", "Noto Serif", "Noto Sans Mono", "Noto Sans Display", "Noto Serif Display"}
+# Ghi giay phep theo thu muc apache/ va ufl/ cua kho google/fonts; con lai la OFL.
+APACHE = set("""Aclonica|Calligraffitti|Cherry Cream Soda|Chewy|Coming Soon|Crafty Girls|Crushed|Fontdiner Swanky|Homemade Apple|Irish Grover
+Just Another Hand|Kosugi|Kosugi Maru|Kranky|Luckiest Guy|Maiden Orange|Montez|Mountains of Christmas|Permanent Marker|Rancho|Redressed
+Roboto Slab|Rochester|Rock Salt|Satisfy|Schoolbell|Slackey|Smokum|Special Elite|Sunshiney|Syncopate|Ultra|Unkempt|Walter Turncoat|Yellowtail""".replace("\n", "|").split("|"))
 BO_QUA = re.compile(r"Material |Libre Barcode|Redacted|Flow |.* Guides$")
 
 
@@ -94,9 +101,9 @@ def tai_ho(ho):
 
 
 def gon(muc):
-    """Mot file WOFF2 -> TTF da bo phan app khong dung, ten viet lai cho dung kieu. Tra ve (ten ho, giay phep, byte)."""
+    """Mot file WOFF2 -> TTF da bo phan app khong dung, ten viet lai. Tra ve (ten ho, giay phep, byte)."""
     from fontTools.ttLib import TTFont
-    ten, dam, nghieng = muc
+    so, ten, dam, nghieng = muc
     try:
         font = TTFont(io.BytesIO(ten_file(ten, dam, nghieng).read_bytes()))
         for bang in ("STAT", "GDEF", "gasp", "fpgm", "prep", "cvt ", "DSIG", "meta", "hdmx", "VDMX", "LTSH", "kern", "MVAR", "fvar", "avar", "HVAR", "gvar"):
@@ -111,17 +118,18 @@ def gon(muc):
         bang_ten.names = []
         kieu = TEN_DAM.get(dam, str(dam))
         kieu = "Italic" if nghieng and dam == 400 else kieu + (" Italic" if nghieng else "")
-        for i, chu in {1: ten, 2: kieu, **{k: v for k, v in cu.items() if v}}.items():
+        for i, chu in {1: f"iFindfont {so:04}", 2: kieu, 10: f"Subset of {ten}", **{k: v for k, v in cu.items() if v}}.items():
             bang_ten.setName(chu, i, 3, 1, 0x409)
         ra = io.BytesIO(); font.flavor = None; font.save(ra)
-        return ten, " | ".join(v for v in (cu[0], cu[14] or cu[13][:120]) if v), ra.getvalue()
+        phep = "UFL-1.0" if ten.split()[0] == "Ubuntu" else "Apache-2.0" if ten in APACHE or "apache" in (cu[0] + cu[13] + cu[14]).lower() else "OFL-1.1"
+        return ten, f"[{phep}] " + " | ".join(" ".join(v.split()) for v in (cu[0], cu[14] or cu[13][:120]) if v), ra.getvalue()
     except Exception as loi:
         return ten, None, f"{ten} {dam}: {loi}"
 
 
 def dong_goi():
     from fontTools.ttLib import TTCollection, TTFont
-    muc = [(ten, d, n) for ten, kieu, _ in sorted(danh_sach(), key=lambda h: h[0].lower()) for d, n in sorted(kieu) if ten_file(ten, d, n).exists()]
+    muc = [(so, ten, d, n) for so, (ten, kieu, _) in enumerate(sorted(danh_sach(), key=lambda h: h[0].lower()), 1) for d, n in sorted(kieu) if ten_file(ten, d, n).exists()]
     with ProcessPoolExecutor(6) as may:
         xong = list(may.map(gon, muc, chunksize=20))
     hong = [x[2] for x in xong if x[1] is None]
@@ -134,8 +142,18 @@ def dong_goi():
     for cu in set(RA.glob("google_*.ttc")) - moi:
         cu.unlink()
     phep = {x[0]: x[1] for x in tot}
-    (RA / "GIAY_PHEP.txt").write_text("Ban rut gon cua Google Fonts, chi gom chu Latin, chu Viet, so va dau cau. Ban day du: https://fonts.google.com\n"
-        "Moi font giu nguyen giay phep cua tac gia:\n\n" + "\n".join(f"{t}: {p}" for t, p in phep.items()) + "\n", "utf8")
+    dau = """Bo font nay la ban rut gon cua Google Fonts, chi de iFindfont so net chu: moi font chi con chu Latin, chu Viet, so va dau cau,
+va mang ten trung tinh. Ban goc day du: https://fonts.google.com
+Moi font van theo giay phep cua tac gia, ghi trong ngoac vuong; van ban day du nam trong ba file cung thu muc.
+
+These are reduced versions of fonts from Google Fonts, used by iFindfont only to compare letter shapes: each keeps Latin and
+Vietnamese letters, digits and punctuation, and carries a neutral name. Get the originals at https://fonts.google.com
+Each font stays under its author's licence, shown in square brackets; the full texts are in the three files next to this one.
+
+"""
+    (RA / "GIAY_PHEP.txt").write_text(dau + "\n".join(f"{t}: {p}" for t, p in phep.items()) + "\n", "utf8", newline="\n")
+    for file in (GOC / "docs/giay_phep_font").glob("*.txt"):
+        shutil.copy2(file, RA)
     print(f"dong goi {len(tot)} kieu chu cua {len(phep)} ho vao {len(moi)} file, {sum(f.stat().st_size for f in moi) / 2**20:.1f} MB")
     return hong
 

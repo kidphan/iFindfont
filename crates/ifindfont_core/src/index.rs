@@ -267,7 +267,14 @@ fn names(face: &ttf_parser::Face, path: &Path) -> (String, String) {
     };
     let family = get(name_id::FAMILY).or_else(|| get(name_id::TYPOGRAPHIC_FAMILY)).or_else(|| get(name_id::FULL_NAME));
     let family = family.unwrap_or_else(|| path.file_stem().unwrap_or_default().to_string_lossy().into_owned());
+    let family = get(name_id::DESCRIPTION).and_then(|note| original(&family, &note)).unwrap_or(family);
     (family, get(name_id::SUBFAMILY).unwrap_or_default())
+}
+
+/// Bo Google Fonts rut gon khong duoc mang ten goc cua font, nen ten goc nam o phan mo ta (scripts/tai_google_fonts.py).
+fn original(family: &str, note: &str) -> Option<String> {
+    family.strip_prefix("iFindfont ")?;
+    note.strip_prefix("Subset of ").map(str::to_owned)
 }
 
 /// Ten file chi muc cua mot nguon, suy tu cac thu muc goc.
@@ -382,6 +389,13 @@ mod tests {
         assert_eq!(face("Segoe UI Black", "Black"), "Segoe UI Black");
         assert_eq!(weight_name(400, true), "Italic");
         assert_eq!(weight_name(700, false), "Bold");
+    }
+
+    #[test]
+    fn ten_goc_cua_bo_google_rut_gon() {
+        assert_eq!(original("iFindfont 0042", "Subset of Great Vibes").as_deref(), Some("Great Vibes"));
+        assert_eq!(original("iFindfont 0042", ""), None);
+        assert_eq!(original("Arial", "Subset of Great Vibes"), None);
     }
 
     #[test]
