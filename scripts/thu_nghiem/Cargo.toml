@@ -1,0 +1,15 @@
+[package]
+name = "thu_nghiem"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ab_glyph_rasterizer = "0.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+memmap2 = "0.9"
+rayon = "1"
+rustybuzz = "0.20"
+unicode-normalization = "0.1"
+
+[profile.release]
+opt-level = 3

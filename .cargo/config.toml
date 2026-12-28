@@ -1,0 +1,3 @@
+# i5 the he 12 va moi may tu 2015 tro di deu co AVX2.
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "target-cpu=x86-64-v3"]

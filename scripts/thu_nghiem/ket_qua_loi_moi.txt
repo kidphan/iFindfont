@@ -1,0 +1,34 @@
+# Chu go dung (examples/do_chinh_xac.rs), 28/12/2026
+mo chi muc cu 519.1µs, quet xong 1.7711ms, khong doi
+829 file, 848 kieu chu
+1_net    n=120 tach 81% | top1 98.3% top5 99.2% top20 99.2% | giua 27.6 ms, max 82.4 ms | diem font dung: giua 0.057, 90% 0.139
+2_vua    n=120 tach 79% | top1 95.8% top5 98.3% top20 98.3% | giua 17.7 ms, max 56.4 ms | diem font dung: giua 0.087, 90% 0.219
+3_xau    n=120 tach 78% | top1 80.8% top5 90.8% top20 94.2% | giua 13.6 ms, max 62.0 ms | diem font dung: giua 0.235, 90% 0.452
+
+# Ca duong di, khong go gi (test ca_duong_di)
+1_net: n=120 OCR thay chu 86% | chu dung 63% | font dung dau 92% top5 92% | max 393 ms
+2_vua: n=120 OCR thay chu 92% | chu dung 65% | font dung dau 88% top5 90% | max 366 ms
+3_xau: n=120 OCR thay chu 87% | chu dung 49% | font dung dau 70% top5 78% | max 399 ms
+
+
+# Them bo Google Fonts: 3.699 kieu chu, 28/12/2026
+
+# Khong go gi (test ca_duong_di), anh thuong 360
+1_net: n=120 OCR thay chu 86% | chu dung 67% | font dung dau 92% top5 92% | max 3132 ms
+2_vua: n=120 OCR thay chu 92% | chu dung 67% | font dung dau 88% top5 90% | max 3000 ms
+3_xau: n=120 OCR thay chu 87% | chu dung 55% | font dung dau 68% top5 77% | max 4258 ms
+
+# Khong go gi, anh dam cuoi 237 (tao_anh_cuoi.py). Cau quen thuoc 90%, ten rieng 65%
+bang: n=79 OCR thay chu 63% | chu dung 54% | font dung dau 81% top5 82% | max 2984 ms
+den: n=79 OCR thay chu 58% | chu dung 59% | font dung dau 86% top5 90% | max 5061 ms
+la: n=79 OCR thay chu 61% | chu dung 57% | font dung dau 86% top5 91% | max 2886 ms
+
+# Khong go gi, anh dam cuoi chup nghieng 4-14 do, 60 anh: font dung dung dau 62%
+
+# Chu go dung (examples/do_chinh_xac.rs)
+1_net    top1 98.3% top5 99.2%
+2_vua    top1 95.8% top5 98.3%
+3_xau    top1 77.5% top5 85.8%
+bang     top1 91.1% top5 94.9%
+den      top1 97.5% top5 100.0%
+la       top1 92.4% top5 98.7%

@@ -1,0 +1,7 @@
+/target
+/dist
+/scripts/thu_nghiem/target
+__pycache__
+*.lnk
+*.log
+/google_fonts

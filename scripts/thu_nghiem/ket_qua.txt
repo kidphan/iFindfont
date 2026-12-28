@@ -1,0 +1,4 @@
+LAP CHI MUC: 829 file -> 818 font trong 436.7589ms
+1_net    n=120 | tach duoc 70% | top1 95.0% top5 100.0% top20 100.0% | khong tach: top5 36/36 | TB 6.4 ms, max 34.2 ms
+2_vua    n=120 | tach duoc 70% | top1 91.7% top5 98.3% top20 99.2% | khong tach: top5 35/36 | TB 5.9 ms, max 32.2 ms
+3_xau    n=120 | tach duoc 51% | top1 56.7% top5 80.0% top20 90.0% | khong tach: top5 50/59 | TB 9.1 ms, max 32.4 ms
